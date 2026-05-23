@@ -1,0 +1,571 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap');
+
+/* ==========================================
+   1. Theme Variables & General Reset
+   ========================================== */
+:root {
+  /* Midnight Cat (Default Dark Theme) */
+  --bg-gradient: linear-gradient(135deg, #09090e 0%, #121225 100%);
+  --accent-color: #22c55e;
+  --accent-rgb: 34, 197, 94;
+  --card-bg: rgba(18, 18, 35, 0.45);
+  --card-border: rgba(34, 197, 94, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --glow-color: rgba(34, 197, 94, 0.35);
+  --cat-body-color: #2b2b3f;
+  --cat-eye-color: #14532d;
+  --cat-iris-color: #22c55e;
+}
+
+[data-theme="calico"] {
+  --bg-gradient: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+  --accent-color: #f97316;
+  --accent-rgb: 249, 115, 22;
+  --card-bg: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(249, 115, 22, 0.18);
+  --text-primary: #3c1e08;
+  --text-secondary: #7c2d12;
+  --shadow-color: rgba(124, 45, 18, 0.15);
+  --glow-color: rgba(249, 115, 22, 0.3);
+  --cat-body-color: #fdba74;
+  --cat-eye-color: #7c2d12;
+  --cat-iris-color: #f97316;
+}
+
+[data-theme="sakura"] {
+  --bg-gradient: linear-gradient(135deg, #fff1f2 0%, #fecdd3 100%);
+  --accent-color: #ec4899;
+  --accent-rgb: 236, 72, 153;
+  --card-bg: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(236, 72, 153, 0.18);
+  --text-primary: #4c0519;
+  --text-secondary: #9f1239;
+  --shadow-color: rgba(159, 18, 57, 0.15);
+  --glow-color: rgba(236, 72, 153, 0.3);
+  --cat-body-color: #fda4af;
+  --cat-eye-color: #9f1239;
+  --cat-iris-color: #ec4899;
+}
+
+[data-theme="mint"] {
+  --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%);
+  --accent-color: #10b981;
+  --accent-rgb: 16, 185, 129;
+  --card-bg: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(16, 185, 129, 0.18);
+  --text-primary: #064e3b;
+  --text-secondary: #065f46;
+  --shadow-color: rgba(6, 95, 70, 0.15);
+  --glow-color: rgba(16, 185, 129, 0.3);
+  --cat-body-color: #6ee7b7;
+  --cat-eye-color: #065f46;
+  --cat-iris-color: #10b981;
+}
+
+[data-theme="lavender"] {
+  --bg-gradient: linear-gradient(135deg, #F5F0FF 0%, #E0D8F0 100%);
+  --accent-color: #6040A0;
+  --accent-rgb: 96, 64, 160;
+  --card-bg: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(96, 64, 160, 0.18);
+  --text-primary: #2D1B4E;
+  --text-secondary: #604080;
+  --shadow-color: rgba(64, 32, 96, 0.15);
+  --glow-color: rgba(96, 64, 160, 0.3);
+  --cat-body-color: #C8C0E0;
+  --cat-eye-color: #402060;
+  --cat-iris-color: #6040A0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.8s ease, color 0.5s ease;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background floating elements for ambient depth */
+.decorations {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decorations span {
+  position: absolute;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.15) 0%, rgba(var(--accent-rgb), 0) 70%);
+  border-radius: 50%;
+  animation: float 20s infinite ease-in-out;
+}
+
+.decorations span:nth-child(1) { width: 400px; height: 400px; top: -100px; left: -100px; animation-duration: 25s; }
+.decorations span:nth-child(2) { width: 500px; height: 500px; bottom: -150px; right: -100px; animation-duration: 30s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-40px) scale(1.1); }
+}
+
+/* ==========================================
+   2. Main Layout Container
+   ========================================== */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 90%;
+  max-width: 900px;
+  z-index: 10;
+  padding: 20px 0;
+}
+
+/* Header & Theme Changer */
+header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+}
+
+header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header h1 span {
+  color: var(--accent-color);
+  text-shadow: 0 0 12px var(--glow-color);
+  transition: color 0.5s ease;
+}
+
+.theme-picker {
+  display: flex;
+  gap: 12px;
+  background: var(--card-bg);
+  padding: 6px 12px;
+  border-radius: 50px;
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+.theme-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.theme-btn:hover {
+  transform: scale(1.2);
+}
+
+.theme-btn.active {
+  border-color: var(--text-primary);
+  transform: scale(1.1);
+}
+
+.theme-btn[data-select="midnight"] { background: linear-gradient(135deg, #09090e, #a855f7); }
+.theme-btn[data-select="calico"] { background: linear-gradient(135deg, #fdba74, #f97316); }
+.theme-btn[data-select="sakura"] { background: linear-gradient(135deg, #fda4af, #ec4899); }
+.theme-btn[data-select="mint"] { background: linear-gradient(135deg, #6ee7b7, #10b981); }
+
+/* Main Dashboard Panel */
+.dashboard {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  box-shadow: 0 20px 50px var(--shadow-color);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* ==========================================
+   3. SVG Interactive Cat Clock (Left Panel)
+   ========================================== */
+.clock-display {
+  position: relative;
+  width: 100%;
+  min-height: 400px;
+}
+
+#cat-clock-svg {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  filter: drop-shadow(0 15px 30px var(--shadow-color));
+}
+
+/* Cat Tail Pendulum Physics */
+.cat-tail {
+  transform-origin: 190px 310px; /* Tail base connection point */
+  animation: wag 2s infinite ease-in-out;
+}
+
+@keyframes wag {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+/* Blinking & Eyeball motion */
+.cat-eyeball {
+  transition: transform 0.15s ease-out;
+}
+
+.cat-eyelid {
+  transition: transform 0.12s ease-in-out, opacity 0.08s ease;
+}
+
+.cat-body-fill {
+  fill: var(--cat-body-color);
+  transition: fill 0.5s ease;
+}
+
+.cat-eye-fill {
+  fill: var(--cat-eye-color);
+  transition: fill 0.5s ease;
+}
+
+.cat-iris-fill {
+  fill: var(--cat-iris-color);
+  transition: fill 0.5s ease;
+}
+
+/* Clicking target for body interaction */
+.interactive-hitbox {
+  cursor: pointer;
+}
+
+.interactive-hitbox:hover + .cat-body-fill {
+  filter: brightness(1.05);
+}
+
+/* Clock Hands */
+.clock-hand {
+  transform-origin: 190px 200px;
+  transition: transform 0.5s cubic-bezier(0.4, 2.08, 0.55, 0.95);
+}
+
+.hand-hour { stroke: var(--text-primary); stroke-width: 6; stroke-linecap: round; }
+.hand-minute { stroke: var(--accent-color); stroke-width: 4; stroke-linecap: round; }
+.hand-second { stroke: #ef4444; stroke-width: 2; stroke-linecap: round; }
+
+/* ==========================================
+   4. Pomodoro & Digitals (Right Panel)
+   ========================================== */
+.control-display {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Digital clock display */
+.digital-clock-container {
+  width: 100%;
+  text-align: center;
+}
+
+.digital-time {
+  font-family: 'Outfit', sans-serif;
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  text-shadow: 0 0 15px rgba(var(--accent-rgb), 0.2);
+}
+
+.digital-date {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* Pomodoro interactive ring */
+.pomodoro-ring-container {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.progress-ring__circle-bg {
+  stroke: rgba(var(--accent-rgb), 0.1);
+  transition: stroke 0.5s ease;
+}
+
+.progress-ring__circle {
+  stroke: var(--accent-color);
+  transition: stroke-dashoffset 0.35s, stroke 0.5s ease, filter 0.3s ease;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--glow-color));
+}
+
+.pomodoro-time-text {
+  position: absolute;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+.pomodoro-status-badge {
+  background: rgba(var(--accent-rgb), 0.15);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  color: var(--accent-color);
+  font-size: 0.85rem;
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.1);
+  transition: background 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+}
+
+/* Control Buttons & Inputs */
+.pomodoro-controls {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: #ffffff;
+  box-shadow: 0 4px 18px var(--glow-color);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 22px var(--glow-color);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: rgba(var(--accent-rgb), 0.18);
+  transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+}
+
+/* Time setting sliders */
+.settings-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--card-border);
+  padding-top: 20px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.setting-row span {
+  color: var(--text-secondary);
+}
+
+.setting-row strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.setting-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgba(var(--accent-rgb), 0.15);
+  border-radius: 5px;
+  outline: none;
+  transition: background 0.3s ease;
+}
+
+.setting-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--glow-color);
+  transition: transform 0.2s ease;
+}
+
+.setting-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* ==========================================
+   5. Interactive Cat Dialog Balloon
+   ========================================== */
+.dialog-balloon {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 12px 24px;
+  text-align: center;
+  box-shadow: 0 10px 25px var(--shadow-color);
+  max-width: 80%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: bubble-float 4s infinite ease-in-out;
+}
+
+.dialog-balloon::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: var(--card-bg) transparent;
+  display: block;
+  width: 0;
+}
+
+.dialog-balloon::before {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 11px 11px 0;
+  border-style: solid;
+  border-color: var(--card-border) transparent;
+  display: block;
+  width: 0;
+  z-index: -1;
+}
+
+@keyframes bubble-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.dialog-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+/* Footer credits */
+footer {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  opacity: 0.65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+footer a {
+  color: var(--accent-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}

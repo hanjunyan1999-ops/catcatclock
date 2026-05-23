@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>猫猫钟 (Neko Clock) - 极具视觉享受的动态交互钟盘与番茄工作台</title>
+  <meta name="description" content="猫猫钟是一款采用毛玻璃微光拟物化设计的高级动态交互式时钟与番茄工作台，拥有随秒针摆动的猫尾钟摆、随鼠标跟随的灵动猫眼、Web Audio 纯本地萌宠叫声合成以及多套精美 HSL 主题配色。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background decorative floating elements -->
+  <div class="decorations">
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="container">
+    
+    <!-- 1. Header & Theme Picker -->
+    <header>
+      <h1>🐱 <span>猫猫钟</span></h1>
+      <div class="theme-picker" aria-label="主题选择">
+        <button class="theme-btn active" data-select="midnight" title="午夜黑猫"></button>
+        <button class="theme-btn" data-select="calico" title="三花蜜桃"></button>
+        <button class="theme-btn" data-select="sakura" title="樱花落粉"></button>
+        <button class="theme-btn" data-select="mint" title="幸运薄荷"></button>
+      </div>
+    </header>
+
+    <!-- 2. Main Dashboard Panel -->
+    <main class="dashboard">
+
+      <!-- Left Card: SVG Interactive Cat Clock -->
+      <section class="panel-card clock-display" id="clock-card">
+        <svg id="cat-clock-svg" viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Shadow Filter for SVG elements -->
+            <filter id="svg-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity="0.3"/>
+            </filter>
+            <!-- Clip path for left and right eyes to keep pupils inside -->
+            <clipPath id="left-eye-clip">
+              <circle cx="145" cy="175" r="20" />
+            </clipPath>
+            <clipPath id="right-eye-clip">
+              <circle cx="235" cy="175" r="20" />
+            </clipPath>
+          </defs>
+
+          <!-- 1. Cat Tail (Pendulum - animated in CSS) -->
+          <g class="cat-tail" id="cat-tail-group">
+            <!-- Curve shape of a cute tail, swinging from (190, 310) -->
+            <path d="M 190,305 C 190,350 225,360 220,380 C 215,395 180,385 185,360 C 188,340 180,320 180,305 Z" 
+                  class="cat-body-fill" stroke-linejoin="round" />
+            <!-- Tail Tip Accent -->
+            <path d="M 220,380 C 215,395 180,385 185,360 C 188,340 195,350 205,365 Z" 
+                  fill="var(--accent-color)" opacity="0.8" style="transition: fill 0.5s ease;" />
+          </g>
+
+          <!-- 2. Left and Right Ears -->
+          <!-- Left Ear -->
+          <path d="M 90,130 L 110,60 L 155,105 Z" class="cat-body-fill" />
+          <path d="M 100,120 L 115,75 L 145,105 Z" fill="#fda4af" opacity="0.6" /> <!-- Inner pink ear -->
+          <!-- Right Ear -->
+          <path d="M 290,130 L 270,60 L 225,105 Z" class="cat-body-fill" />
+          <path d="M 280,120 L 265,75 L 235,105 Z" fill="#fda4af" opacity="0.6" />
+
+          <!-- 3. Cat Paws (Bottom Background) -->
+          <circle cx="120" cy="315" r="20" class="cat-body-fill" />
+          <circle cx="260" cy="315" r="20" class="cat-body-fill" />
+
+          <!-- 4. Cat Body & Head (Unified Shape) -->
+          <!-- The main head and body form -->
+          <path d="M 90,140 C 60,190 60,280 100,310 C 130,330 250,330 280,310 C 320,280 320,190 290,140 C 260,110 120,110 90,140 Z" 
+                class="cat-body-fill" />
+
+          <!-- Cat White Belly / Clock Dial Background -->
+          <circle cx="190" cy="225" r="75" fill="#ffffff" opacity="0.95" />
+
+          <!-- 5. Whiskers (Beard lines) -->
+          <!-- Left Whiskers -->
+          <line x1="85" y1="210" x2="40" y2="200" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="85" y1="220" x2="35" y2="220" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="85" y1="230" x2="40" y2="240" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Right Whiskers -->
+          <line x1="295" y1="210" x2="340" y2="200" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="295" y1="220" x2="345" y2="220" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="295" y1="230" x2="340" y2="240" stroke="#718096" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- 6. Left and Right Eyes (Deep, animated pupil & blinking) -->
+          <!-- Left Eye Background -->
+          <g>
+            <circle cx="145" cy="175" r="20" class="cat-eye-fill" />
+            <!-- Iris + Pupil Container (Clips to Left Eye) -->
+            <g clip-path="url(#left-eye-clip)">
+              <g class="cat-eyeball" id="left-eyeball">
+                <!-- Colorful Iris -->
+                <circle cx="145" cy="175" r="18" class="cat-iris-fill" />
+                <!-- Slit Pupil -->
+                <ellipse cx="145" cy="175" rx="4.5" ry="14" fill="#0f0f1c" id="left-pupil" />
+                <!-- Highlight dot (Glare) -->
+                <circle cx="140" cy="168" r="3.5" fill="#ffffff" />
+              </g>
+            </g>
+            <!-- Eyelid for Blinking Animation (Starts open/hidden) -->
+            <path d="M 123,175 Q 145,150 167,175 Q 145,150 123,175 Z" fill="var(--cat-body-color)" 
+                  class="cat-eyelid" id="left-eyelid" style="transform: scaleY(0); transform-origin: 145px 165px;" />
+          </g>
+
+          <!-- Right Eye Background -->
+          <g>
+            <circle cx="235" cy="175" r="20" class="cat-eye-fill" />
+            <!-- Iris + Pupil Container (Clips to Right Eye) -->
+            <g clip-path="url(#right-eye-clip)">
+              <g class="cat-eyeball" id="right-eyeball">
+                <!-- Colorful Iris -->
+                <circle cx="235" cy="175" r="18" class="cat-iris-fill" />
+                <!-- Slit Pupil -->
+                <ellipse cx="235" cy="175" rx="4.5" ry="14" fill="#0f0f1c" id="right-pupil" />
+                <!-- Highlight dot (Glare) -->
+                <circle cx="230" cy="168" r="3.5" fill="#ffffff" />
+              </g>
+            </g>
+            <!-- Eyelid for Blinking Animation (Starts open/hidden) -->
+            <path d="M 213,175 Q 235,150 257,175 Q 235,150 213,175 Z" fill="var(--cat-body-color)" 
+                  class="cat-eyelid" id="right-eyelid" style="transform: scaleY(0); transform-origin: 235px 165px;" />
+          </g>
+
+          <!-- 7. Cute Cat Nose and Mouth -->
+          <!-- Little pink Nose -->
+          <polygon points="184,208 196,208 190,214" fill="#fda4af" />
+          <!-- Rounded Cute Mouth -->
+          <path d="M 178,218 Q 184,222 190,218 Q 196,222 202,218" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round" />
+
+          <!-- 8. Clock Belly Dial Marks -->
+          <!-- Hour markers (12, 3, 6, 9) inside white belly -->
+          <circle cx="190" cy="162" r="3.5" fill="var(--accent-color)" />
+          <circle cx="253" cy="225" r="3.5" fill="var(--accent-color)" />
+          <circle cx="190" cy="288" r="3.5" fill="var(--accent-color)" />
+          <circle cx="127" cy="225" r="3.5" fill="var(--accent-color)" />
+          
+          <!-- Subtle Center Hub -->
+          <circle cx="190" cy="225" r="4.5" fill="#4a5568" />
+
+          <!-- 9. Clock Hands (Animated in JS) -->
+          <!-- Hour Hand -->
+          <line x1="190" y1="225" x2="190" y2="185" class="clock-hand hand-hour" id="hour-hand" />
+          <!-- Minute Hand -->
+          <line x1="190" y1="225" x2="190" y2="165" class="clock-hand hand-minute" id="minute-hand" />
+
+          <!-- 10. Foreground Paws (Overlap for cute depth) -->
+          <!-- Little paw nails & pink pads -->
+          <g>
+            <circle cx="120" cy="315" r="14" fill="#ffffff" />
+            <circle cx="112" cy="310" r="3" fill="#fda4af" />
+            <circle cx="120" cy="307" r="3" fill="#fda4af" />
+            <circle cx="128" cy="310" r="3" fill="#fda4af" />
+          </g>
+          <g>
+            <circle cx="260" cy="315" r="14" fill="#ffffff" />
+            <circle cx="252" cy="310" r="3" fill="#fda4af" />
+            <circle cx="260" cy="307" r="3" fill="#fda4af" />
+            <circle cx="268" cy="310" r="3" fill="#fda4af" />
+          </g>
+
+          <!-- 11. Academic Graduation Cap (Secret Overlay for Focus Mode!) -->
+          <g id="graduation-cap" opacity="0" style="transition: opacity 0.5s ease; transform-origin: 190px 90px; transform: scale(0.85) translateY(-5px);">
+            <!-- Cap top (Diamond) -->
+            <polygon points="190,50 250,70 190,90 130,70" fill="#1e1b4b" stroke="var(--accent-color)" stroke-width="2.5" />
+            <!-- Cap base -->
+            <path d="M 160,78 L 160,94 C 160,102 220,102 220,94 L 220,78" fill="#1e1b4b" stroke="var(--accent-color)" stroke-width="2.5" />
+            <!-- Yellow Tassel -->
+            <path d="M 190,70 L 138,80 L 138,98" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+            <rect x="135" y="98" width="6" height="12" fill="#fbbf24" rx="2" />
+          </g>
+
+          <!-- Transparent hitbox covering the body to handle cute meow clicking -->
+          <path d="M 90,140 C 60,190 60,280 100,310 C 130,330 250,330 280,310 C 320,280 320,190 290,140 C 260,110 120,110 90,140 Z" 
+                fill="transparent" class="interactive-hitbox" id="cat-body-hitbox" />
+        </svg>
+      </section>
+
+      <!-- Right Card: Digitals, Pomodoro & Control Board -->
+      <section class="panel-card control-display">
+        
+        <!-- 1. Digital time & date -->
+        <div class="digital-clock-container">
+          <div class="digital-time" id="digital-time">12:34:56</div>
+          <div class="digital-date" id="digital-date">2026年5月23日 星期六</div>
+        </div>
+
+        <!-- 2. Cat dialogue balloon -->
+        <div class="dialog-balloon">
+          <div class="dialog-text" id="dialog-text">喵呜~ 欢迎来到我的猫猫世界！摸摸我会有惊喜叫声哦 (=^･ω･^=)</div>
+        </div>
+
+        <!-- 3. Pomodoro ring -->
+        <div class="pomodoro-ring-container">
+          <svg class="progress-ring" width="180" height="180">
+            <circle class="progress-ring__circle-bg" stroke-width="10" fill="transparent" r="76" cx="90" cy="90"/>
+            <circle class="progress-ring__circle" stroke-width="10" fill="transparent" r="76" cx="90" cy="90"
+                    stroke-dasharray="477.52" stroke-dashoffset="0" id="pomodoro-progress-circle"/>
+          </svg>
+          <div class="pomodoro-time-text" id="pomodoro-time">25:00</div>
+        </div>
+
+        <!-- Pomodoro status badge -->
+        <div class="pomodoro-status-badge" id="pomodoro-badge">点击开启专注</div>
+
+        <!-- 4. Play/Pause/Reset Controls -->
+        <div class="pomodoro-controls">
+          <button class="btn btn-primary" id="start-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span>开始</span>
+          </button>
+          <button class="btn btn-secondary" id="reset-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+
+        <!-- 5. Settings panel sliders -->
+        <div class="settings-section">
+          <div class="setting-row">
+            <span>工作时间 (分钟):</span>
+            <strong id="focus-val">25</strong>
+          </div>
+          <input type="range" class="setting-slider" id="focus-slider" min="1" max="60" value="25" aria-label="专注时间长度">
+
+          <div class="setting-row">
+            <span>休息时间 (分钟):</span>
+            <strong id="break-val">5</strong>
+          </div>
+          <input type="range" class="setting-slider" id="break-slider" min="1" max="30" value="5" aria-label="休息时间长度">
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- 3. Footer credits -->
+    <footer>
+      <div>© 2026 猫猫钟 (Neko Clock) | 首个猫咪专注时间工作台</div>
+      <div>设计与构建由 <strong>Antigravity Pair-Programmer</strong> 提供</div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

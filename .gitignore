@@ -1,0 +1,9 @@
+﻿# 便携工具
+CC-Switch/
+
+# 系统文件
+desktop.ini
+Thumbs.db
+
+# 依赖
+node_modules/
